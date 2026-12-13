@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlasy z antikvariátů</title>
+<meta name="description" content="Seřaditelný přehled nabídek atlasů z českých antikvariátů podle muj-antikvariat.cz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111614);--ink:light-dark(#10201c,#e8efe9);--mut:light-dark(#5b6b66,#9aaba5);--line:light-dark(#e3e8e6,#26302d);--card:light-dark(#fff,#18201d);--g:#00463c;--lime:#e6f5c8;--acc:#ff6f59}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1{font:700 clamp(30px,5vw,48px)/1.05 "Inter Tight",Inter,sans-serif;margin:0}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--g);color:#fff;padding:28px 16px 22px}
+.w{max-width:1240px;margin:0 auto}
+header p{margin:8px 0 0;color:var(--lime)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:end}
+.bar label{display:flex;flex-direction:column;font-size:13px;color:var(--lime);gap:4px}
+.bar input,.bar select{font:16px Inter,sans-serif;height:44px;border:0;border-radius:8px;padding:0 12px;background:#fff;color:#10201c}
+.bar input[type=number]{width:110px}
+#q{width:min(340px,80vw)}
+#shop{max-width:260px}
+.bar button{height:44px;border:0;border-radius:8px;padding:0 16px;font:600 15px Inter,sans-serif;background:var(--lime);color:var(--g);cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+<header><div class="w">
+<h1 id="h">Atlasy z českých antikvariátů</h1>
+<p id="sub">Výsledky hledání „atlas“ z muj-antikvariat.cz</p>
+<div class="bar">
+<label>Hledat v názvu a popisu<input id="q" type="search" placeholder="např. hub, světa, Praha"></label>
+<label>Řadit<select id="sort">
+<option value="pa">Cena: od nejlevnějšího</option>
+<option value="pd">Cena: od nejdražšího</option>
+<option value="ta">Název A–Z</option>
+<option value="o">Pořadí na webu</option>
+</select></label>
+<label>Cena od<input id="min" type="number" min="0" inputmode="numeric"></label>
+<label>Cena do<input id="max" type="number" min="0" inputmode="numeric"></label>
+<label>Antikvariát<select id="shop"><option value="">Všechny</option></select></label>
+<label>Zobrazení<select id="view"><option value="g">Mřížka</option><option value="l">Seznam</option></select></label>
+<button id="reset" type="button">Zrušit filtry</button>
+</div>
+</div></header>
+<style>
+main{padding:18px 16px 40px}
+#info{color:var(--mut);margin:0 0 14px;font-size:15px}
+#info b{color:var(--ink)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none}
+.c:hover{border-color:var(--g)}
+.im{aspect-ratio:4/3;background:light-dark(#f2f5f4,#0d1210);display:flex;align-items:center;justify-content:center}
+.im img{max-width:100%;max-height:100%;object-fit:contain}
+.b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pr{font:700 20px "Inter Tight",sans-serif;color:var(--acc)}
+.t{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.m,.d{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.d{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.s{font-size:13px;color:#A25B08;margin-top:auto;padding-top:4px}
+#list.l{grid-template-columns:1fr;gap:8px}
+#list.l .c{flex-direction:row}
+#list.l .im{width:110px;flex:none;aspect-ratio:1}
+#list.l .d{-webkit-line-clamp:2}
+.pg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:22px}
+.pg button{min-width:44px;height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:600 15px Inter,sans-serif;cursor:pointer}
+.pg button:disabled{opacity:.4;cursor:default}
+.pg span{color:var(--mut)}
+footer{color:var(--mut);font-size:13px;padding:0 16px 30px}
+</style>
+<main><div class="w">
+<p id="info"></p>
+<div id="list"></div>
+<div class="pg" id="pg"></div>
+</div></main>
+<footer><div class="w" id="ft"></div></footer>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id);
+$('info').textContent='Načítám data…';
+let DATA=[],META={};
+try{const r=await fetch('data.json',{cache:'no-cache'});const j=await r.json();DATA=j.items;META=j.meta}catch(e){$('info').textContent='Data se nepodařilo načíst (data.json zatím neexistuje?).';return}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+DATA.forEach(r=>r._k=norm(r.t+' '+r.m+' '+r.d+' '+r.s));
+const PER=120;let page=0,cur=[];
+const shops={};DATA.forEach(r=>shops[r.s]=(shops[r.s]||0)+1);
+$('shop').innerHTML+=Object.keys(shops).sort((a,b)=>a.localeCompare(b,'cs')).map(s=>`<option value="${esc(s)}">${esc(s)} (${shops[s]})</option>`).join('');
+const fmt=n=>n==null?'cena neuvedena':n.toLocaleString('cs-CZ')+' Kč';
+$('sub').textContent=`${DATA.length.toLocaleString('cs-CZ')} nabídek ze hledání „${META.q||'atlas'}“ na muj-antikvariat.cz, staženo ${META.date||''}. Kliknutím otevřete nabídku v antikvariátu.`;
+$('ft').textContent='Data pocházejí z veřejných výsledků vyhledávání muj-antikvariat.cz; ceny a dostupnost se mohly od stažení změnit. Obrázky se načítají přímo z webů antikvariátů.';
+function apply(){
+ const q=norm($('q').value.trim()).split(/\s+/).filter(Boolean);
+ const mn=parseFloat($('min').value),mx=parseFloat($('max').value),sh=$('shop').value;
+ cur=DATA.filter(r=>(!q.length||q.every(w=>r._k.includes(w)))&&(isNaN(mn)||(r.p!=null&&r.p>=mn))&&(isNaN(mx)||(r.p!=null&&r.p<=mx))&&(!sh||r.s===sh));
+ const so=$('sort').value,big=1e12;
+ if(so==='pa')cur.sort((a,b)=>(a.p??big)-(b.p??big));
+ else if(so==='pd')cur.sort((a,b)=>(b.p??-1)-(a.p??-1));
+ else if(so==='ta')cur.sort((a,b)=>a.t.localeCompare(b.t,'cs'));
+ else cur.sort((a,b)=>a.o-b.o);
+ page=0;render();
+ try{localStorage.setItem('atl',JSON.stringify({q:$('q').value,s:so,mn:$('min').value,mx:$('max').value,sh,v:$('view').value}))}catch(e){}
+}
+function render(){
+ const n=cur.length,pages=Math.max(1,Math.ceil(n/PER));
+ const ps=cur.filter(r=>r.p!=null).map(r=>r.p);
+ $('info').innerHTML=`Nalezeno <b>${n.toLocaleString('cs-CZ')}</b> nabídek`+(ps.length?` · cena ${fmt(Math.min(...ps))} – ${fmt(Math.max(...ps))}`:'');
+ $('list').className=$('view').value==='l'?'l':'';
+ $('list').innerHTML=cur.slice(page*PER,page*PER+PER).map(r=>`<a class="c" href="${esc(r.u)}" target="_blank" rel="noopener">
+<div class="im">${r.img?`<img loading="lazy" src="${esc(r.img)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>
+<div class="b"><div class="pr">${fmt(r.p)}</div><div class="t">${esc(r.t)}</div>${r.m?`<div class="m">${esc(r.m)}</div>`:''}${r.d?`<div class="d">${esc(r.d)}</div>`:''}<div class="s">${esc(r.s)}</div></div></a>`).join('');
+ $('pg').innerHTML=pages>1?`<button id="pv" ${page?'':'disabled'} aria-label="Předchozí">‹</button><span>Strana ${page+1} z ${pages}</span><button id="nx" ${page<pages-1?'':'disabled'} aria-label="Další">›</button>`:'';
+ if(pages>1){$('pv').onclick=()=>{page--;render();scrollTo(0,0)};$('nx').onclick=()=>{page++;render();scrollTo(0,0)}}
+}
+let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(apply,200)});
+['sort','shop','view'].forEach(i=>$(i).addEventListener('change',apply));
+['min','max'].forEach(i=>$(i).addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(apply,300)}));
+$('reset').onclick=()=>{$('q').value='';$('min').value='';$('max').value='';$('shop').value='';$('sort').value='pa';apply()};
+try{const s=JSON.parse(localStorage.getItem('atl')||'null');if(s){$('q').value=s.q||'';$('sort').value=s.s||'pa';$('min').value=s.mn||'';$('max').value=s.mx||'';$('shop').value=s.sh||'';$('view').value=s.v||'g'}}catch(e){}
+apply();
+})();
+</script>
+</body>
+</html>
